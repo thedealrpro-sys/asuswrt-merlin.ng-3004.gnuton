@@ -438,6 +438,7 @@ extern int init_pass_nvram(void);
 extern int start_envrams(void);
 #if defined(ET8PRO)
 extern void update_rf_para(void);
+extern void memleakdbg(void);
 #endif
 extern int chk_envrams_proc(void);
 #endif

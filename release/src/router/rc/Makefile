@@ -1036,7 +1036,15 @@ endif
 all: PB rc $(if $(RTCONFIG_BRCM_HOSTAPD), $(WPS_PBCD)) init.prep
 
 PB:
+ifeq ($(BUILD_NAME),ET8PRO)
+	@for object in prebuild/*.o; do \
+		[ "$${object##*/}" = "init-broadcom.o" ] && continue; \
+		cp "$$object" ./ || exit 1; \
+	done
+	@$(OBJCOPY) --weaken-symbol=start_envrams --weaken-symbol=stop_envrams ate.o
+else
 	[ ! -d prebuild ] || cp prebuild/*.o ./
+endif
 
 ifeq ($(RTCONFIG_BRCM_HOSTAPD),y)
 $(WPS_PBCD): $(OBJS_WPS_PBCD)
@@ -1044,7 +1052,7 @@ $(WPS_PBCD): $(OBJS_WPS_PBCD)
 endif
 
 ifeq ($(BUILD_NAME),ET8PRO)
-OBJS += et8pro_rf.o et8pro_envram.o
+OBJS += et8pro_rf.o et8pro_envram.o et8pro_diagnostics.o
 endif
 
 rc: $(OBJS) $(if $(RTCONFIG_CONNDIAG),libconn_diag.so,)
@@ -2137,4 +2145,14 @@ ifeq ($(HND_ROUTER_AX),y)
 else
 	$(LD) -L$(TOP)/nvram${BCMEX}${EX7} -lnvram -L$(TOP)/shared -lshared -shared -o $@ $(DIAG_OBJS)
 endif
+endif
+
+# PB must finish before either compilation or linking can consume its objects.
+ifeq ($(BUILD_NAME),ET8PRO)
+.PHONY: PB et8pro_force_board_init
+$(OBJS) $(OBJS_WPS_PBCD): | PB
+et8pro_force_board_init:
+init-broadcom.o: sysdeps/init-broadcom.c .init-broadcom.depend et8pro_force_board_init
+	@echo " [rc] CC $@ (ET8PRO source)"
+	@$(CC) $(CFLAGS) -o $@ -c $<
 endif

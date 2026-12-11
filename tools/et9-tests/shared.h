@@ -21,3 +21,6 @@ enum {
 };
 int f_read_string(const char*,char*,int);
 int f_write_string(const char*,const char*,unsigned int,unsigned int);
+
+#define logmessage logmessage_normal
+void logmessage_normal(char *, char *, ...);

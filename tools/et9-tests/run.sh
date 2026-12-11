@@ -17,6 +17,8 @@ if [[ ${1:-} != --fit-only ]]; then
   done
   cc "${flags[@]}" -I "$tests" "$repo/release/src/router/shared/et8pro_cled.c" "$tests/cled-test.c" -o "$work/cled"
   "$work/cled"
+  cc "${flags[@]}" -Dpopen=fake_popen -Dpclose=fake_pclose -I "$tests" "$repo/release/src/router/rc/et8pro_diagnostics.c" "$tests/diagnostics-test.c" -o "$work/diagnostics"
+  "$work/diagnostics"
 fi
 if [[ ${1:-} == --fit-only ]]; then
   image=$2
