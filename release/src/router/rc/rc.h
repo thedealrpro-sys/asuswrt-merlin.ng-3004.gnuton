@@ -436,6 +436,9 @@ extern int getPSK(void);
 extern int init_pass_nvram(void);
 #if defined(RTCONFIG_CFEZ) && defined(RTCONFIG_BCMARM)
 extern int start_envrams(void);
+#if defined(ET8PRO)
+extern void update_rf_para(void);
+#endif
 extern int chk_envrams_proc(void);
 #endif
 extern int ate_run_arpstrom(void);

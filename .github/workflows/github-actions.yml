@@ -197,8 +197,22 @@ jobs:
               sed -i 's/TUF_UI=n/TUF_UI=y/' ${PROJECT_DIR}/release/src-rt/target.mak
             fi
 
+            if [[ ${MODEL} == "et8pro" ]]; then
+              bash "${PROJECT_DIR}/tools/et9-tests/run.sh"
+              python3 "${PROJECT_DIR}/tools/et9_prepare_userspace.py" --repo "${PROJECT_DIR}"
+            fi
             echo "----- BUILD ${MODEL}-----"
             make "${MODEL}"
+            if [[ ${MODEL} == "et8pro" ]]; then
+              if ! command -v unsquashfs >/dev/null || ! command -v mksquashfs >/dev/null; then
+                sudo apt-get update
+                sudo apt-get install -y squashfs-tools
+              fi
+              sudo python3 "${PROJECT_DIR}/tools/et9_stock_platform.py" --images "${PROJECT_DIR}/release/${SDK}/image"
+              for image in "${PROJECT_DIR}/release/${SDK}/image/et8pro-stock-platform/"*squashfs.pkgtb; do
+                bash "${PROJECT_DIR}/tools/et9-tests/run.sh" --fit-only "$image"
+              done
+            fi
             # #### Just for testing ####
             # mkdir -p "${PROJECT_DIR}/release/${SDK}/image/"
             # echo "TEST" > "${PROJECT_DIR}/release/${SDK}/image/${MODEL}_${UI}_puresqubi.w"
@@ -207,7 +221,13 @@ jobs:
           if: matrix.cfg.skip == false
           run: |
             mkdir -p "${ARTIFACTS_DIR}"
+            if [[ ${MODEL} == "et8pro" ]]; then
+              cp "${PROJECT_DIR}/ET8PRO-EXPERIMENTAL.txt" "${ARTIFACTS_DIR}/"
+            fi
             export IMAGE_PATH=${PROJECT_DIR}/release/${SDK}/image/
+            if [[ ${MODEL} == "et8pro" ]]; then
+              export IMAGE_PATH=${PROJECT_DIR}/release/${SDK}/image/et8pro-stock-platform/
+            fi
             echo "Removing images with boot loader."
             rm -rf ${IMAGE_PATH}/*cferom*
 
@@ -242,7 +262,8 @@ jobs:
       name: Publish
       needs: [prepare-job, build-job]
       runs-on: ubuntu-24.04
-      if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+      # Experimental ET8PRO branch: artifacts only, never publish a release.
+      if: false
       permissions:
         contents: write
       steps:

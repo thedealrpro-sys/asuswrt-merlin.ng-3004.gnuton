@@ -61,6 +61,9 @@
 #include <bcmnvram_f.h>
 #include <common.h>
 #include <shared.h>
+#if defined(ET8PRO)
+#include "et8pro_fit.h"
+#endif
 #include <rtstate.h>
 #include <timezone.h>
 #include <nvram_config.h>
@@ -14869,8 +14872,10 @@ int inc_uploadImg(FILE * stream, int *len, uint32 *imageLen)
 	int fdt_head = 0;
 	char *model = NULL;
 	char *buildname = NULL;
+#if !defined(ET8PRO)
 	char *prp = NULL;
 	char *descp = NULL;
+#endif
 	int fget_null = 0;
 
 	if(nvram_match(ATE_FACTORY_MODE_STR(), "1") || nvram_match(ATE_UPGRADE_MODE_STR(), "1"))
@@ -15079,13 +15084,27 @@ int inc_uploadImg(FILE * stream, int *len, uint32 *imageLen)
 		if(!fdt_head) {
 			fdt_head++;
 
+#if !defined(ET8PRO)
 			prp = uploadBufPtr+FDT_PROPERTY_OFFSET;
 			descp = uploadBufPtr+FDT_DESCP_OFFSET;
+#endif
 			
-#if defined(XT8_V2) || defined(ET8PRO) || defined(ET8_V2)
-			if(check_pkgtb_boardid(uploadBufPtr) == -1) return -1;
+#if defined(ET8PRO)
+            {
+                const char *boardid = NULL;
+                int board_check;
+                if (hnd_boardid_cmp("ET8PRO") == 0) boardid = "ET8PRO";
+                else if (hnd_boardid_cmp("ET8PRO_GPY211") == 0) boardid = "ET8PRO_GPY211";
+                board_check = et8pro_check_pkgtb_boardid(uploadBufPtr, uploadSize, boardid);
+                if (board_check < 1)
+                    goto et8pro_invalid_upload;
+                sec_upgrade = (board_check == 2);
+            }
+#elif defined(XT8_V2) || defined(ET8_V2)
+            if(check_pkgtb_boardid(uploadBufPtr) == -1) return -1;
 #endif
 
+#if !defined(ET8PRO)
 			if(*prp==0 && *(prp+1)==0x3 && (strncmp(descp, buildname, strlen(buildname)) == 0 || strncmp(descp, RT_BUILD_NAME_SEC, strlen(RT_BUILD_NAME_SEC)) == 0)) {
 				_dprintf("%s: model<%s> %s confirmed. fit descp[%s]\n", __func__, model, buildname, descp);
 
@@ -15097,6 +15116,7 @@ int inc_uploadImg(FILE * stream, int *len, uint32 *imageLen)
 				_dprintf("%s: <%s(%d)> model's buildname Not Matched w/ img-description: %s(%d)/%s(%d). chk prp [%x][%x]\n", __func__, model, strlen(model), buildname, strlen(buildname), descp, strlen(descp), *prp, *(prp+1));
 				return -1;
 			}
+#endif
 		}
 
 #ifdef RTCONFIG_COMFW
@@ -15285,6 +15305,21 @@ int inc_uploadImg(FILE * stream, int *len, uint32 *imageLen)
 
 	fflush(stdout);
 	return result;
+#if defined(ET8PRO)
+et8pro_invalid_upload:
+#ifdef CUSTOM_NAND_SINGLE_IMAGE
+    if (tmp_upload_fp) {
+        fclose(tmp_upload_fp);
+        tmp_upload_fp = NULL;
+    }
+    tmp_image_uploaded = 0;
+    if (!use_single_image)
+#endif
+        img_util_abort(imgutilHandle);
+    FREE_BUF_AND_NULL_PTR(uploadBufPtr);
+    return CMSRET_INVALID_IMAGE;
+#endif
+
 }
 #endif
 

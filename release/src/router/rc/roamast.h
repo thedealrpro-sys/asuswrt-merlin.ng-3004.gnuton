@@ -1,3 +1,6 @@
+#if defined(ET8PRO)
+#include "et8pro/roamast.h"
+#else
 #ifdef RTCONFIG_LIBASUSLOG
 #include <libasuslog.h>
 #endif
@@ -458,3 +461,5 @@ int remove_from_roaming_list(int idx,int vidx ,struct ether_addr *sta);
 //#endif //RTCONFIG_RAST_NONMESH_KVONLY
 
 #define CONNDIAG_NOTNEW 0x1
+
+#endif /* ET8PRO donor interface */

@@ -241,6 +241,10 @@ else ifeq ($(RTCONFIG_LANTIQ),y)
 OBJS += flash_mtd.o
 else
 # Broadcom
+ifeq ($(BUILD_NAME),ET8PRO)
+OBJS += et8pro_cled.o et8pro_fit.o et8pro_amas_mode.o et8pro_abi.o
+CFLAGS += -I$(TOP)/json-c
+endif
 OBJS += wl.o wl_linux.o
 OBJS += broadcom.o
 ifeq ($(HND_ROUTER),y)
@@ -514,6 +518,9 @@ endif
 hw_auth.o:
 ifeq ($(wildcard $(SRCBASE)/router/sw-hw-auth/*.c),)
 	cp -f $(TOP)/sw-hw-auth/prebuild/$(BUILD_NAME)/hw_auth.o ./
+ifeq ($(BUILD_NAME),ET8PRO)
+	$(OBJCOPY) --weaken-symbol=getAmasSupportMode $@
+endif
 endif
 
 nvpriv.o:
@@ -590,3 +597,11 @@ endif
 	@$(CC) $(CFLAGS) -E $< > $@
 
 -include $(OBJS:%.o=.%.depend)
+
+# A direct/manual ET8PRO build must not silently use the old dual-band blobs.
+ifeq ($(BUILD_NAME),ET8PRO)
+.PHONY: et8pro_donor_check
+et8pro_abi.o: | et8pro_donor_check
+et8pro_donor_check:
+	python3 $(TOP)/../../../tools/et9_prepare_userspace.py --repo $(TOP)/../../.. --check-only
+endif

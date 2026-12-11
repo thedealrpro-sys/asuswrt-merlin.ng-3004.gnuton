@@ -4,7 +4,11 @@
 #define MAX_2G_CHANNEL_LIST_NUM	16
 #define MAX_5G_CHANNEL_LIST_NUM	32
 #ifdef RTCONFIG_WIFI6E
+#if defined(ET8PRO)
+#define MAX_6G_CHANNEL_LIST_NUM 128
+#else
 #define MAX_6G_CHANNEL_LIST_NUM	64
+#endif
 #endif
 
 typedef struct _avbl_chanspec_t

@@ -1043,6 +1043,10 @@ $(WPS_PBCD): $(OBJS_WPS_PBCD)
 	@$(CC) -o $@ $(OBJS_WPS_PBCD) $(LDFLAGS)
 endif
 
+ifeq ($(BUILD_NAME),ET8PRO)
+OBJS += et8pro_rf.o et8pro_envram.o
+endif
+
 rc: $(OBJS) $(if $(RTCONFIG_CONNDIAG),libconn_diag.so,)
 	@echo " [rc] CC $@"
 	@$(CC) -o $@ $^ $(LDFLAGS2) $(CFLAGS)
@@ -1723,13 +1727,22 @@ ifneq ($(wildcard ./prebuild/rpmac.o),)
 rpmac.o:
 	@-cp -f ./prebuild/rpmac.o .
 endif
+# ET8PRO has board-specific radio/switch initialization in the open source.
+# Compile that code rather than the donor model's initialization object.
+ifneq ($(BUILD_NAME),ET8PRO)
 ifneq ($(wildcard ./prebuild/init-broadcom.o),)
 init-broadcom.o:
 	@-cp -f ./prebuild/init-broadcom.o .
 endif
+endif
 ifneq ($(wildcard ./prebuild/ate.o),)
 ate.o:
+ifeq ($(BUILD_NAME),ET8PRO)
+	@cp -f ./prebuild/ate.o .
+	@$(OBJCOPY) --weaken-symbol=start_envrams --weaken-symbol=stop_envrams $@
+else
 	@-cp -f ./prebuild/ate.o .
+endif
 endif
 ifeq ($(BUILD_NAME),$(filter $(BUILD_NAME),RT-AC68U RT-AC3200 4G-AC68U GT-AC2900 RT-AX58U TUF-AX3000 RT-AX82U DSL-AX82U GS-AX3000 GS-AX5400))
 ifneq ($(wildcard ./prebuild/cfe.o),)

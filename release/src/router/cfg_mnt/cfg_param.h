@@ -1,3 +1,6 @@
+#if defined(ET8PRO)
+#include "et8pro/cfg_param.h"
+#else
 #ifndef __CFG_PARAM_H__
 #define __CFG_PARAM_H__
 
@@ -1411,3 +1414,5 @@ static struct smart_connect_nvsuffix_t smart_connect_nvsuffix_list[] = {
 };
 #endif /* __CFG_PARAM_H__ */
 /* End of cfg_param.h */
+
+#endif /* ET8PRO donor interface */

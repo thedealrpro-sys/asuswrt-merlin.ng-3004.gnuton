@@ -1,0 +1,29 @@
+EXPERIMENTAL ET8PRO / ASUS ZenWiFi ET9 BUILD — NOT HARDWARE VALIDATED
+
+These are development test artifacts, not a supported firmware release.
+No claim is made that this port is safe to flash or fully functional.
+
+Platform: bootfs (kernel, DTBs, ATF and U-Boot), kernel modules, radio/PHY
+firmware, board defaults and radio tools from public ASUS ET9 388_25307.
+Public source image SHA256:
+4263ce7c6101824d08e1fee5aabbc777d122922e37e74c77b7337501fa773497
+Primary loader is not included in the package.
+
+Userspace donor: ASUS RT-AXE7800 GPL 388_25206 (BCM6756, BCM53134, tri-band
+WIFI6E), with matching model-scoped interfaces, compiled ET8PRO board initialization,
+and source implementations for persistence, RF migration, LED and FIT checks.
+Two existing firmware-update/VPN objects remain because the older GPL donor
+lacks entry points required by current Merlin. Their radio/mesh layout-sensitive
+imports were checked separately. The standard Merlin userspace remains in the rebuilt root filesystem.
+
+Unavailable ET9-specific features remain disabled: prelink onboarding,
+adaptive mesh bandwidth tuning, central mesh control/synchronized 2G bandwidth,
+fronthaul DWB handling, extended client limits, periodic single-LED
+watchdog status, and other features absent from the donor profile. Event LED
+control remains enabled. AiMesh startup is declared for the new model, but
+interoperability, wireless operation and recovery require hardware testing.
+No automatic rollback is promised by having two firmware slots.
+
+Repackaging preserves stock platform bytes; that alone does not validate
+userspace/platform ABI, image acceptance, device behavior or recovery.
+Do not create releases or tags from this experimental branch.
