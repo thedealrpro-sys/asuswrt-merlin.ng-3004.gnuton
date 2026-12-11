@@ -40,20 +40,7 @@ jobs:
           run: |
             set -euo pipefail
             entries=(
-              '{"model":"rt-ax92u","asset":"RT-AX92U","sdk":"src-rt-5.02axhnd","ui":"default","skip":false}'
-              '{"model":"dsl-ax82u","asset":"DSL-AX82U","sdk":"src-rt-5.02axhnd.675x","ui":"default","skip":false}'
-              '{"model":"tuf-ax5400","asset":"TUF-AX5400","sdk":"src-rt-5.02axhnd.675x","ui":"default","skip":false}'
-              '{"model":"tuf-ax5400","asset":"TUF-AX5400","sdk":"src-rt-5.02axhnd.675x","ui":"tuf","skip":false}'
-              '{"model":"tuf-ax3000","asset":"TUF-AX3000","sdk":"src-rt-5.02axhnd.675x","ui":"default","skip":false}'
-              '{"model":"tuf-ax3000","asset":"TUF-AX3000","sdk":"src-rt-5.02axhnd.675x","ui":"tuf","skip":false}'
-              '{"model":"rt-ax82u","asset":"RT-AX82U","sdk":"src-rt-5.02axhnd.675x","ui":"default","skip":false}'
-              '{"model":"rt-ax95q","asset":"RT-AX95Q","sdk":"src-rt-5.02axhnd.675x","ui":"default","skip":false}'
-              '{"model":"rt-axe95q","asset":"RT-AXE95Q","sdk":"src-rt-5.02axhnd.675x","ui":"default","skip":false}'
-              '{"model":"rt-ax82u_v2","asset":"RT-AX82U_V2","sdk":"src-rt-5.04axhnd.675x","ui":"default","skip":false}'
-              '{"model":"rt-ax5400","asset":"RT-AX5400","sdk":"src-rt-5.04axhnd.675x","ui":"default","skip":false}'
-              '{"model":"tuf-ax3000_v2","asset":"TUF-AX3000_V2","sdk":"src-rt-5.04axhnd.675x","ui":"default","skip":false}'
-              '{"model":"tuf-ax3000_v2","asset":"TUF-AX3000_V2","sdk":"src-rt-5.04axhnd.675x","ui":"tuf","skip":false}'
-              '{"model":"rt-ax58u_v2","asset":"RT-AX58U_V2","sdk":"src-rt-5.04axhnd.675x","ui":"default","skip":false}'
+              '{"model":"et8pro","asset":"ET8PRO","sdk":"src-rt-5.04axhnd.675x","ui":"default","skip":false}'
             )
 
             # Every entry must be valid JSON and carry the packaging model used
@@ -74,7 +61,7 @@ jobs:
                 fi
               done
               if [ "${#selected[@]}" -eq 0 ]; then
-                echo "::error::Unknown model '${REQUESTED_MODEL}'. Valid values: rt-ax92u, dsl-ax82u, tuf-ax5400, tuf-ax3000, rt-ax82u, rt-ax95q, rt-axe95q, rt-ax82u_v2, rt-ax5400, tuf-ax3000_v2, rt-ax58u_v2."
+                echo "::error::Unknown model '${REQUESTED_MODEL}'. Valid values: et8pro."
                 exit 1
               fi
               entries=("${selected[@]}")
