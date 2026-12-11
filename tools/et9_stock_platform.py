@@ -186,12 +186,13 @@ def replace_platform(source, destination, relative):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--images", required=True, type=Path)
+    parser.add_argument("--rootfs", type=Path, help="Compiled ET8PRO targets/96756GW/rootfs.img; bypass intermediate bootloader packaging")
     parser.add_argument("--stock-zip", type=Path)
     parser.add_argument("--output-dir", type=Path)
     args = parser.parse_args()
     if os.geteuid() != 0:
         raise ValueError("Run packaging as root to preserve SquashFS ownership, modes, xattrs and device nodes")
-    images = sorted(p for p in args.images.glob("*squashfs.pkgtb") if "loader" not in p.name)
+    images = [args.rootfs] if args.rootfs else sorted(p for p in args.images.glob("*squashfs.pkgtb") if "loader" not in p.name)
     if not images:
         raise ValueError("No compiled ET8PRO image")
     output_dir = args.output_dir or args.images / "et8pro-stock-platform"
@@ -201,6 +202,10 @@ def main():
     for image in images:
         if image.is_symlink():
             raise ValueError("Symlink input image")
+        if args.rootfs:
+            if not image.is_file() or image.read_bytes()[:4] != b"hsqs":
+                raise ValueError("Expected compiled SquashFS rootfs")
+            continue
         tree, total = decode(image.read_bytes())
         if text(tree["props"]["description"]) != "ET8PRO":
             raise ValueError("Only ordinary ET8PRO experimental images may be repackaged")
@@ -231,10 +236,13 @@ def main():
             raise ValueError("Unsupported stock squashfs compressor")
         block_size = struct.unpack_from("<I", stock_rootfs, 12)[0]
         for index, image in enumerate(images):
-            built = image.read_bytes(); built_tree, built_total = decode(built)
-            if text(built_tree["props"]["description"]) != "ET8PRO":
-                raise ValueError("Only ordinary ET8PRO test images may be repackaged")
-            rootfs, _ = payload(built, built_tree, built_total, "rootfs")
+            if args.rootfs:
+                rootfs = image.read_bytes()
+            else:
+                built = image.read_bytes(); built_tree, built_total = decode(built)
+                if text(built_tree["props"]["description"]) != "ET8PRO":
+                    raise ValueError("Only ordinary ET8PRO test images may be repackaged")
+                rootfs, _ = payload(built, built_tree, built_total, "rootfs")
             source_sq = work / ("built-%d.sqfs" % index); source_sq.write_bytes(rootfs)
             root = work / ("root-%d" % index)
             subprocess.run(["unsquashfs", "-no-progress", "-d", str(root), str(source_sq)], check=True)
@@ -287,7 +295,8 @@ def main():
             payload(result, verified_tree, verified_total, "rootfs")
             prepared_image = work / ("complete-%d.pkgtb" % index)
             prepared_image.write_bytes(result)
-            prepared.append((prepared_image, image.name))
+            output_name = "ET8PRO-experimental_nand_squashfs.pkgtb" if args.rootfs else image.name
+            prepared.append((prepared_image, output_name))
             print("ET8PRO test image preserves stock bootfs SHA256", hashlib.sha256(bootfs).hexdigest())
             print("Repacked", image.name, "bytes", len(result), "SHA256", hashlib.sha256(result).hexdigest())
         output_dir.mkdir(parents=True, exist_ok=True)

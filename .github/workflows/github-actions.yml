@@ -202,13 +202,18 @@ jobs:
               python3 "${PROJECT_DIR}/tools/et9_prepare_userspace.py" --repo "${PROJECT_DIR}"
             fi
             echo "----- BUILD ${MODEL}-----"
-            make "${MODEL}"
+            if [[ ${MODEL} == "et8pro" ]]; then
+              # Preserve stock bootfs; do not build or package an ET8PRO loader.
+              make "${MODEL}" BUILD_UBOOT= BUILD_NAND_UBIFS_SINGLE_IMAGE=
+            else
+              make "${MODEL}"
+            fi
             if [[ ${MODEL} == "et8pro" ]]; then
               if ! command -v unsquashfs >/dev/null || ! command -v mksquashfs >/dev/null; then
                 sudo apt-get update
                 sudo apt-get install -y squashfs-tools
               fi
-              sudo python3 "${PROJECT_DIR}/tools/et9_stock_platform.py" --images "${PROJECT_DIR}/release/${SDK}/image"
+              sudo python3 "${PROJECT_DIR}/tools/et9_stock_platform.py" --images "${PROJECT_DIR}/release/${SDK}/image" --rootfs "${PROJECT_DIR}/release/${SDK}/targets/96756GW/rootfs.img"
               for image in "${PROJECT_DIR}/release/${SDK}/image/et8pro-stock-platform/"*squashfs.pkgtb; do
                 bash "${PROJECT_DIR}/tools/et9-tests/run.sh" --fit-only "$image"
               done
