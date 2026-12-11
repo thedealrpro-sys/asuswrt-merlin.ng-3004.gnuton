@@ -243,7 +243,6 @@ else
 # Broadcom
 ifeq ($(BUILD_NAME),ET8PRO)
 OBJS += et8pro_cled.o et8pro_fit.o et8pro_amas_mode.o et8pro_abi.o
-CFLAGS += -I$(TOP)/json-c
 endif
 OBJS += wl.o wl_linux.o
 OBJS += broadcom.o

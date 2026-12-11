@@ -7,7 +7,7 @@
 #include <sys/types.h>
 #include <shared.h>
 #include "../cfg_mnt/cfg_lib.h"
-#include "../cfg_mnt/cfg_slavelist.h"
+#include "../cfg_mnt/cfg_slavelist_types.h"
 
 _Static_assert(sizeof(time_t) == 4, "ET8PRO donor requires the SDK time32 ABI");
 _Static_assert(sizeof(AVBL_CHANSPEC_T) == 728, "ET8PRO channel structure ABI mismatch");
