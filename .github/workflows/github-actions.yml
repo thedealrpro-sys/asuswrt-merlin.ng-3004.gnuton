@@ -236,20 +236,21 @@ jobs:
             echo "Removing images with boot loader."
             rm -rf ${IMAGE_PATH}/*cferom*
 
+            shopt -s nullglob
             files=("${IMAGE_PATH}"/*squashfs.pkgtb "${IMAGE_PATH}"/*.w)
 
             if [ ${#files[@]} -gt 0 ]; then
                 for f in "${files[@]}"; do
                     if [ -f "$f" ] && [ "${f##*.}" != "md5" ]; then
-                        echo "Creating MD5 signature for $f"
-                        (cd "$(dirname "$f")" && md5sum "$(basename "$f")") > "$f.md5"
                         echo "Copying image $f to workspace"
                         cp "$f" "${ARTIFACTS_DIR}"
-                        cp "$f.md5" "${ARTIFACTS_DIR}"
+                        echo "Creating MD5 checksum in writable artifact directory"
+                        (cd "${ARTIFACTS_DIR}" && md5sum "$(basename "$f")" > "$(basename "$f").md5")
                     fi
                 done
             else
                 echo "No *.squashfs.pkgtb or *.w files found in ${IMAGE_PATH}"
+                exit 1
             fi
             
             # Changelogs are the same for every model since they are built
